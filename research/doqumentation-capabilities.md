@@ -14,13 +14,13 @@ Date: 2026-07-19.
 
 ### Four execution backends (priority: Custom > Code Engine > Binder/github-pages > Local/RasQberry)
 Defined in `jupyter.ts` `buildConfigFor()` / `detectJupyterConfig()`:
-1. **`github-pages` (Binder — the PUBLIC default on doqumentation.org).** thebelab either reuses a running session via `serverSettings {baseUrl, wsUrl, token}` OR starts its own Binder build with `binderOptions: {repo:'JanLahmann/doQumentation', ref:'notebooks', binderUrl:'https://mybinder.org'}` (`getThebelabOptions`, ExecutableCode ~L1194). The "Open in Lab" path instead launches **`https://mybinder.org/v2/gh/QuBins/qiskit-images/<tag>`** and uses **nbgitpuller** to clone notebooks into the session (`buildNbgitpullerQuery`, `getBinderLabUrl`).
+1. **`github-pages` (Binder — the PUBLIC default on doqumentation.org).** thebelab either reuses a running session via `serverSettings {baseUrl, wsUrl, token}` OR starts its own Binder build with `binderOptions: {repo:'JanLahmann/doQumentation', ref:'notebooks', binderUrl:'https://mybinder.org'}` (`getThebelabOptions`, ExecutableCode ~L1194). The "Open in Lab" path instead launches **`https://mybinder.org/v2/gh/QuBins-org/qiskit-images/<tag>`** and uses **nbgitpuller** to clone notebooks into the session (`buildNbgitpullerQuery`, `getBinderLabUrl`).
 2. **`code-engine`** — IBM Cloud Code Engine pod. User pastes a CE URL+token into Settings (localStorage), or a workshop pool of URLs. Image `ghcr.io/janlahmann/doqumentation-codeengine:latest`, port 8080.
 3. **`rasqberry` / local** — direct Jupyter on `localhost:8888` or Docker origin (token `rasqberry`).
 4. **`custom`** — any user-supplied Jupyter URL+token.
 
 ### QuBins images — what they are
-`QuBins/qiskit-images` (GHCR `ghcr.io/qubins/images:{version}-{small,xl}`) is a **third-party, maintained, versioned set of pre-built Qiskit Docker images** used as the mybinder base for the public Binder tier. Only used as the Binder environment (kernel image); notebooks are injected via nbgitpuller (QuBins image ships no notebooks). Exposed tags allow-listed in `jupyter.ts`: `SUPPORTED_QISKIT_TAGS = ['2.5-xl','2.4-xl','2.3-xl']`, `DEFAULT_QISKIT_TAG='2.5-xl'` — kept in **lockstep** with `binder/jupyter-requirements.txt` `qiskit[all]` pin, enforced by a CI guard (`ci.yml` "qiskit-lockstep"). Note: `notebook-sweep-report.md` flags QuBins `2.3-xl` missing `graphviz`, `qiskit-ibm-transpiler`, `qiskit-ibm-ai-local-transpiler`.
+`QuBins-org/qiskit-images` (GHCR `ghcr.io/qubins-org/images:{version}-{small,xl}`) is a **third-party, maintained, versioned set of pre-built Qiskit Docker images** used as the mybinder base for the public Binder tier. Only used as the Binder environment (kernel image); notebooks are injected via nbgitpuller (QuBins image ships no notebooks). Exposed tags allow-listed in `jupyter.ts`: `SUPPORTED_QISKIT_TAGS = ['2.5-xl','2.4-xl','2.3-xl']`, `DEFAULT_QISKIT_TAG='2.5-xl'` — kept in **lockstep** with `binder/jupyter-requirements.txt` `qiskit[all]` pin, enforced by a CI guard (`ci.yml` "qiskit-lockstep"). Note: `notebook-sweep-report.md` flags QuBins `2.3-xl` missing `graphviz`, `qiskit-ibm-transpiler`, `qiskit-ibm-ai-local-transpiler`.
 
 ### Docker / Code Engine (self-host)
 `Dockerfile.jupyter` builds two targets from a shared `quay.io/jupyter/base-notebook:python-3.12` base:
@@ -34,7 +34,7 @@ Defined in `jupyter.ts` `buildConfigFor()` / `detectJupyterConfig()`:
 
 ### BOTTOM LINE — external-origin reuse feasibility
 - **Reusing doqumentation.org itself: nothing to reuse** — it's static, no backend, no public execution API.
-- **Reusing the public Binder tier: YES, today, with zero change on their side.** mybinder.org + `QuBins/qiskit-images` are public and CORS-open. Our separate site can copy `ExecutableCode` + `jupyter.ts` + load thebelab and get identical execution, fully origin-independent. This is the clean path. (Caveat: mybinder cold builds are slow, 10-25 min uncached; public Binder is best-effort/rate-limited — a UX risk, not a blocker.)
+- **Reusing the public Binder tier: YES, today, with zero change on their side.** mybinder.org + `QuBins-org/qiskit-images` are public and CORS-open. Our separate site can copy `ExecutableCode` + `jupyter.ts` + load thebelab and get identical execution, fully origin-independent. This is the clean path. (Caveat: mybinder cold builds are slow, 10-25 min uncached; public Binder is best-effort/rate-limited — a UX risk, not a blocker.)
 - **Reusing THEIR Code Engine pod: only with a one-line change on their side** — add our origin to the pod's `CORS_ORIGIN` env (comma-separated). Otherwise the browser CORS-blocks cross-origin kernel calls. We would also need the CE URL+token. Not recommended (their pod, their cost, scale-to-zero cold starts).
 - Our own execution options that need NOBODY: (a) same public-Binder pattern; (b) our own CE image (fork of theirs); (c) settings-gated pointer that just deep-links users to doqumentation.org pages (learning material) and lets doqumentation's own thebelab handle execution there.
 
@@ -132,7 +132,7 @@ This is essentially the design doc for the exact site we are building. Core patt
 ---
 
 ## KEY TAKEAWAYS FOR THE CERT-PREP SITE
-1. Execution is **fully copyable and origin-independent** via thebelab + public mybinder.org + `QuBins/qiskit-images` — no dependency on, and no change needed from, doqumentation.org. Copy `src/components/ExecutableCode/index.tsx` + `src/config/jupyter.ts`.
+1. Execution is **fully copyable and origin-independent** via thebelab + public mybinder.org + `QuBins-org/qiskit-images` — no dependency on, and no change needed from, doqumentation.org. Copy `src/components/ExecutableCode/index.tsx` + `src/config/jupyter.ts`.
 2. To (optionally) reuse THEIR Code Engine pod cross-origin, they must add our origin to the pod's `CORS_ORIGIN` env — otherwise CORS-blocked.
 3. The **verification harness** (`ci/ipython_startup_dir/.../00_patch_runtime.py` + nbmake + pinned `binder/jupyter-requirements.txt`) is the exact reusable recipe for proving quiz answers.
 4. `.claude/BUILD_TIME_AI_IDEAS.md` §2 is a ready-made spec for the cert-prep site (C1000-179, verified question bank, Cert Mode, disclaimers, guardrails).

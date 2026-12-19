@@ -4,6 +4,17 @@ Repo: `/Users/majl/GitHub/doQumentation` (READ ONLY, working tree on `i18n/opus-
 Stable state cross-checked via `git show origin/main:<file>`. Live site: https://doqumentation.org.
 Date: 2026-07-19.
 
+> **Update 2026-12-19 (QuBins org move):** QuBins moved from the old `QuBins` GitHub org to
+> `QuBins-org`, and the old org must no longer be linked. This note names the new org
+> (`QuBins-org/qiskit-images`, `ghcr.io/qubins-org/images`). Only those names were changed; the
+> rest is still the July snapshot. As of 2026-12-19:
+> - doQumentation's `origin/main` still points at the old org (`jupyter.ts` Binder URLs, the
+>   `Dockerfile.jupyter` base image). Code copied from there needs its URLs rewritten, and the
+>   "zero change on their side" verdict below waits until doQumentation moves too.
+> - `QuBins-org/qiskit-images` only has the `2.5-*`, `2.6-*` and `latest-*` tags (sizes `small`,
+>   `xl`, `xxl`). The `2.3-xl` and `2.4-xl` tags named below don't exist there, and the images
+>   under the old GHCR path are no longer available.
+
 ---
 
 ## 1. EXECUTION ARCHITECTURE
